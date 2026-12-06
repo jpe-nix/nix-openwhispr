@@ -88,7 +88,7 @@ in
             ProgramArguments = [
               (if configuredKeys == { } then appExecutable else lib.getExe startScript)
             ];
-            EnvironmentVariables = cfg.environment;
+            EnvironmentVariables = cfg.resolvedEnvironment;
             RunAtLoad = true;
             KeepAlive = {
               SuccessfulExit = false;

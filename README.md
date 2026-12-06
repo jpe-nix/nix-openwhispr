@@ -133,16 +133,21 @@ Every module option and check output is listed in
 Options are typed under `programs.openwhispr`. The main ones are:
 
 - `enable`: install the application and its start wrapper.
+- `version`: select the current upstream release or a version in `release.json`.
 - `autostart.enable`: start at login, default `true`.
 - `models.bootstrap`: link the pinned local models, default `true`.
 - `transcription.provider`: `whisper` (default) or `parakeet`.
+- `transcription.endpoint` and `inference.<scope>`: select self-hosted endpoints.
 - `transcription.whisperModel`: Whisper model name, default `base`.
 - `transcription.parakeetModel`: Parakeet model name.
 - `apiKeyFiles.<provider>`: paths to API key files, read at start.
 - `settings`: freeform, non-secret environment variables.
+- `rendererSettings`, `folders`, `dictionary`, and `actions`: declarative app settings and data.
 
 Each upstream environment variable and its typed option is listed in
 [docs/options.md](docs/options.md).
+Activation behavior for renderer settings, app data, and notes is described in
+[docs/runtime-settings.md](docs/runtime-settings.md).
 
 ## Secrets
 

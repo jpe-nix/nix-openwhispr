@@ -1,4 +1,4 @@
-name: CI
+name: CI Gate
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
         with:
           extra_nix_config: |
             extra-experimental-features = nix-command flakes
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
         with:
           extra_nix_config: |
             extra-experimental-features = nix-command flakes
@@ -60,7 +60,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
         with:
           extra_nix_config: |
             extra-experimental-features = nix-command flakes
@@ -69,9 +69,9 @@ jobs:
       - name: Build pinned local models
         run: nix build .#packages.aarch64-darwin.models --no-link
       - name: Build Home Manager integration
-        run: nix build .#checks.aarch64-darwin.hm-defaults --no-link
-      - name: Build v1 compatibility and API key checks
-        run: nix build .#checks.aarch64-darwin.hm-v1-compat .#checks.aarch64-darwin.secrets --no-link
+        run: nix build .#checks.aarch64-darwin.hm-defaults .#checks.aarch64-darwin.hm-features --no-link
+      - name: Build compatibility, secrets, and declarative settings checks
+        run: nix build .#checks.aarch64-darwin.hm-v1-compat .#checks.aarch64-darwin.secrets .#checks.aarch64-darwin.app-data-seed .#checks.aarch64-darwin.settings-seed --no-link
       - name: Inspect application bundle
         run: |
           app="$(cat package-path)/Applications/OpenWhispr.app"
@@ -96,7 +96,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
         with:
           extra_nix_config: |
             extra-experimental-features = nix-command flakes
@@ -104,14 +104,16 @@ jobs:
       - name: Build NixOS VM test and Linux Home Manager checks
         run: nix build .#checks.x86_64-linux.nixos-vm .#checks.x86_64-linux.hm-defaults .#checks.x86_64-linux.hm-v1-compat .#checks.x86_64-linux.secrets -L
 
-  codeql:
-    runs-on: ubuntu-latest
+  # CodeQL analysis comes from the repository's default setup, which rejects
+  # results uploaded by a workflow job.
+  gate:
+    needs: [nix, shell, darwin-build, linux-vm]
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: github/codeql-action/init@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4
-        with:
-          languages: actions
-      - uses: github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4
+      pull-requests: read
+      actions: write
+    uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1
+    with:
+      profile: nix
+      all_systems: false

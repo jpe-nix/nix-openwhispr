@@ -7,6 +7,8 @@
     (import ./options.nix { inherit self; })
     ./env.nix
     ./models.nix
+    ./renderer.nix
+    ./app-data.nix
     ./service.nix
     ./compat.nix
   ];

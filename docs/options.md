@@ -44,6 +44,7 @@ Status values:
 ## Module-only options
 
 - `enable`: install the application and its start wrapper.
+- `version`: select the current upstream release or a version in `release.json`.
 - `package`: the application package. Defaults to this flake's package for the
   host system.
 - `models.package`: the pinned local models package. Defaults to this flake's
@@ -52,15 +53,25 @@ Status values:
   models into `~/.cache/openwhispr`. Default `true`.
 - `autostart.enable`: start at login, with a launch agent on macOS or a systemd
   user service on Linux. Default `true`.
+- `inference.<scope>` and `transcription.endpoint`: select self-hosted
+  OpenAI-compatible endpoints in the renderer settings.
 - `apiKeyFiles.<provider>`: absolute path to a key file for `openai`,
   `anthropic`, `gemini`, `groq`, `mistral`, or `tinfoil`. Default `null`.
+- `notesDirectory`: absolute path for notes saved as files.
+- `folders`, `dictionary`, `dictionaryFile`, and `actions`: app data ensured
+  during activation on macOS.
+- `rendererSettings`: additional renderer localStorage keys. See
+  [runtime settings](runtime-settings.md#declarative-settings).
 - `settings`: freeform, non-secret environment variables. Typed options win when
   both set the same name. Values are stored in the Nix store, so never put a
   secret here.
+- `environment`: compatibility option for additional environment variables;
+  prefer `settings`.
 
 ## Environment and precedence
 
-The module resolves the non-secret values from the typed options and `settings`.
+The module resolves the non-secret values from the typed options, `settings`, and
+the compatibility `environment` option. Typed options win over both maps.
 It renders them to `openwhispr.env` under the XDG config directory, exports them
 in the session, and passes them to the launch agent on macOS. The start wrapper
 reads that file, exports each key file's contents as `<PROVIDER>_API_KEY`, and

@@ -11,22 +11,28 @@ let
   cfg = config.programs.openwhispr;
   toEnvString = value: if builtins.isBool value then lib.boolToString value else toString value;
   keyValue = pkgs.formats.keyValue { };
-  typed = lib.filterAttrs (_: value: value != null) {
-    OPENWHISPR_CHANNEL = "production";
-    LOCAL_TRANSCRIPTION_PROVIDER = cfg.transcription.provider;
-    LOCAL_WHISPER_MODEL = cfg.transcription.whisperModel;
-    PARAKEET_MODEL = cfg.transcription.parakeetModel;
-    UI_LANGUAGE = cfg.uiLanguage;
-    LANGUAGE = cfg.language;
-    OPENWHISPR_LOG_LEVEL = cfg.logLevel;
-    VITE_AUTH_URL = cfg.endpoints.authUrl;
-    VITE_OPENWHISPR_API_URL = cfg.endpoints.apiUrl;
-  };
+  typed =
+    lib.filterAttrs (_: value: value != null) {
+      OPENWHISPR_CHANNEL = "production";
+      UI_LANGUAGE = cfg.uiLanguage;
+      LANGUAGE = cfg.language;
+      OPENWHISPR_LOG_LEVEL = cfg.logLevel;
+      VITE_AUTH_URL = cfg.endpoints.authUrl;
+      VITE_OPENWHISPR_API_URL = cfg.endpoints.apiUrl;
+      OPENAI_BASE_URL = cfg.openaiBaseUrl;
+    }
+    // lib.optionalAttrs (cfg.transcription.endpoint == null) {
+      LOCAL_TRANSCRIPTION_PROVIDER = cfg.transcription.provider;
+      LOCAL_WHISPER_MODEL = cfg.transcription.whisperModel;
+      PARAKEET_MODEL = cfg.transcription.parakeetModel;
+    };
   environment =
-    (lib.mapAttrs (_: toEnvString) (lib.filterAttrs (_: value: value != null) cfg.settings)) // typed;
+    cfg.environment
+    // (lib.mapAttrs (_: toEnvString) (lib.filterAttrs (_: value: value != null) cfg.settings))
+    // typed;
 in
 {
-  options.programs.openwhispr.environment = lib.mkOption {
+  options.programs.openwhispr.resolvedEnvironment = lib.mkOption {
     type = lib.types.attrsOf lib.types.str;
     default = environment;
     readOnly = true;
