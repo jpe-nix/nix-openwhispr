@@ -8,15 +8,11 @@
 let
   cfg = config.programs.openwhispr;
   rendererSettings = import ../settings.nix { inherit lib pkgs; };
-  legacyRendererSettings = lib.filterAttrs (
-    name: _: builtins.match "[A-Z_][A-Z0-9_]*" name == null
-  ) cfg.settings;
   settings =
     rendererSettings.mkInferenceSettings {
       scopes = cfg.inference;
       transcription = cfg.transcription.endpoint;
     }
-    // legacyRendererSettings
     // cfg.rendererSettings;
   settingsApply = rendererSettings.mkApply { inherit settings; };
   settingsStore = "${config.home.homeDirectory}/Library/Application Support/open-whispr/Local Storage/leveldb";
@@ -31,12 +27,6 @@ in
   };
 
   config = lib.mkMerge [
-    {
-      warnings = lib.optional (legacyRendererSettings != { }) (
-        "Renderer keys in programs.openwhispr.settings are deprecated; move them to "
-        + "programs.openwhispr.rendererSettings. They remain active for compatibility."
-      );
-    }
     (lib.mkIf (cfg.enable && settings != { }) {
       assertions = [
         {

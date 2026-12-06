@@ -68,5 +68,13 @@ in
     )
   ];
 
-  config.warnings = defaultWarnings;
+  config = {
+    warnings =
+      defaultWarnings
+      ++ lib.optional (legacyRendererSettings != { }) (
+        "Renderer keys in programs.openwhispr.settings are deprecated; move them to "
+        + "programs.openwhispr.rendererSettings. They remain active for compatibility."
+      );
+    programs.openwhispr.rendererSettings = lib.mkDefault legacyRendererSettings;
+  };
 }
