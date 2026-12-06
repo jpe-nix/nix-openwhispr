@@ -24,5 +24,13 @@
       [ "programs" "openwhispr" "parakeetModel" ]
       [ "programs" "openwhispr" "transcription" "parakeetModel" ]
     )
+    (lib.mkRenamedOptionModule
+      [ "programs" "openwhispr" "transcription" "url" ]
+      [ "programs" "openwhispr" "transcription" "endpoint" "url" ]
+    )
+    (lib.mkRenamedOptionModule
+      [ "programs" "openwhispr" "transcription" "model" ]
+      [ "programs" "openwhispr" "transcription" "endpoint" "model" ]
+    )
   ];
 }
