@@ -166,7 +166,7 @@ contents are never copied into the store. A key saved in the application's own
 Settings is written to its data directory and takes precedence over
 `apiKeyFiles`; see [docs/options.md](docs/options.md).
 
-## Migrating from dryvist/nix-openwhispr
+## Migrating from the earlier v1 configuration
 
 The earlier option names still work and print a warning naming their replacement.
 The steps and the full mapping are in [docs/MIGRATION.md](docs/MIGRATION.md).
