@@ -146,6 +146,7 @@
           }
           // pkgs.lib.optionalAttrs isDarwin {
             hm-features = import ./checks/hm-features.nix { inherit pkgs home-manager self; };
+            hm-launchd-label = import ./checks/hm-launchd-label.nix { inherit pkgs home-manager self; };
           };
 
           devShells.default = pkgs.mkShell {

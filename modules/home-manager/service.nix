@@ -84,7 +84,7 @@ in
         launchd.agents.openwhispr = {
           enable = true;
           config = {
-            Label = "com.jpe-nix.nix-openwhispr";
+            Label = cfg.launchdLabel;
             ProgramArguments = [
               (if configuredKeys == { } then appExecutable else lib.getExe startScript)
             ];
