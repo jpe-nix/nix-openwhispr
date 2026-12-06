@@ -135,6 +135,7 @@
             hm-v1-compat = import ./checks/hm-v1-compat.nix { inherit pkgs home-manager self; };
             hm-v1-settings = import ./checks/hm-v1-settings.nix { inherit pkgs home-manager self; };
             hm-v1-transcription = import ./checks/hm-v1-transcription.nix { inherit pkgs home-manager self; };
+            hm-v1-defaults = import ./checks/hm-v1-defaults.nix { inherit pkgs home-manager self; };
             secrets = import ./checks/secrets.nix { inherit pkgs home-manager self; };
             settings-seed = import ./tests/settings-seed.nix {
               inherit pkgs rendererSettings;
