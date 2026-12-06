@@ -11,11 +11,26 @@ Users of the earlier `v1` flake input in a Home Manager configuration. Users
 of upstream OpenWhispr's `nix/module.nix` on NixOS are covered in the last
 section.
 
-## Breaking changes
+## Behavior changes to review
 
-None in the module interface. Each earlier option name and value still
-evaluates and prints a warning that names its replacement. These changes need
-attention:
+Earlier option paths remain evaluable and print a warning naming their
+replacement. Review these behavior changes when migrating:
+
+- The earlier defaults were `modelBootstrap = false` and `autoStart = false`.
+  The canonical defaults are `models.bootstrap = true` and
+  `autostart.enable = true`. When a deprecated v1 path is used and either new
+  value comes from its default, evaluation warns. To keep the earlier behavior,
+  set both `models.bootstrap = false` and `autostart.enable = false`.
+- In v1, `settings` wrote renderer localStorage values. The canonical
+  `settings` option also supplies environment variables. For compatibility,
+  keys that are not uppercase environment variable names are still written to
+  localStorage and produce a deprecation warning. Move those keys to
+  `rendererSettings`; keep environment variable names uppercase.
+- The earlier `transcription.url` and `transcription.model` paths now map to
+  `transcription.endpoint.url` and `transcription.endpoint.model`. Both old
+  paths evaluate with rename warnings.
+- A configured `launchdLabel` is honored. Its default is now
+  `com.jpe-nix.nix-openwhispr`.
 
 - Use the canonical input URL `github:jpe-nix/nix-openwhispr?ref=v1`.
 - `programs.openwhispr.models` is a submodule. A package assigned to `models`
@@ -45,9 +60,17 @@ attention:
   `models.bootstrap`. A package still works; warns.
 - `modelBootstrap`: now `models.bootstrap`. Renamed; warns.
 - `autoStart`: now `autostart.enable`. Renamed; warns.
+- `settings.<non-uppercase-key>`: still writes that value to renderer
+  localStorage for compatibility; warns. Move it to
+  `rendererSettings.<key>`.
 - `localTranscriptionProvider`: now `transcription.provider`. Renamed; warns.
 - `whisperModel`: now `transcription.whisperModel`. Renamed; warns.
 - `parakeetModel`: now `transcription.parakeetModel`. Renamed; warns.
+- `transcription.url` and `transcription.model`: now
+  `transcription.endpoint.url` and `transcription.endpoint.model`. Renamed;
+  warn.
+- `launchdLabel`: still accepts a custom label. Its default is
+  `com.jpe-nix.nix-openwhispr`.
 
 ## Before and after
 
@@ -83,9 +106,11 @@ programs.openwhispr = {
 1. Change the input URL to `github:jpe-nix/nix-openwhispr?ref=v1`.
 2. Run `nix flake update nix-openwhispr`.
 3. Rebuild with your usual Home Manager or nix-darwin command.
-4. Read the warnings. Each one names the new option.
-5. Rename each option using the mapping above, then rebuild. The warnings stop
-   when no earlier name remains.
+4. Read the warnings. Each one names the new option or explains a changed
+   default.
+5. Rename each option using the mapping above, and set
+   `models.bootstrap = false` or `autostart.enable = false` where you want the
+   earlier defaults. The warnings stop when no earlier name remains.
 
 ## Upstream NixOS module users
 
