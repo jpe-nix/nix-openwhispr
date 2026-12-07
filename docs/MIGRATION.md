@@ -16,11 +16,9 @@ section.
 Earlier option paths remain evaluable and print a warning naming their
 replacement. Review these behavior changes when migrating:
 
-- The earlier defaults were `modelBootstrap = false` and `autoStart = false`.
-  The canonical defaults are `models.bootstrap = true` and
-  `autostart.enable = true`. When a deprecated v1 path is used and either new
-  value comes from its default, evaluation warns. To keep the earlier behavior,
-  set both `models.bootstrap = false` and `autostart.enable = false`.
+- The defaults are unchanged from v1: `modelBootstrap = false` maps to
+  `models.bootstrap = false`, and `autoStart = false` maps to
+  `autostart.enable = false`. No setting is needed to preserve these defaults.
 - In v1, `settings` wrote renderer localStorage values. The canonical
   `settings` option also supplies environment variables. For compatibility,
   keys that are not uppercase environment variable names are still written to
@@ -106,11 +104,8 @@ programs.openwhispr = {
 1. Change the input URL to `github:jpe-nix/nix-openwhispr?ref=v1`.
 2. Run `nix flake update nix-openwhispr`.
 3. Rebuild with your usual Home Manager or nix-darwin command.
-4. Read the warnings. Each one names the new option or explains a changed
-   default.
-5. Rename each option using the mapping above, and set
-   `models.bootstrap = false` or `autostart.enable = false` where you want the
-   earlier defaults. The warnings stop when no earlier name remains.
+4. Read the rename warnings; each one names the new option.
+5. Rename each option using the mapping above. The v1 defaults remain unchanged.
 
 ## Upstream NixOS module users
 

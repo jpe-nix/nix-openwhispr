@@ -50,9 +50,9 @@ Status values:
 - `models.package`: the pinned local models package. Defaults to this flake's
   package.
 - `models.bootstrap`: link the pinned Whisper, diarization, and semantic-search
-  models into `~/.cache/openwhispr`. Default `true`.
+  models into `~/.cache/openwhispr`. Default `false`, unchanged from v1.
 - `autostart.enable`: start at login, with a launch agent on macOS or a systemd
-  user service on Linux. Default `true`.
+  user service on Linux. Default `false`, unchanged from v1.
 - `inference.<scope>` and `transcription.endpoint`: select self-hosted
   OpenAI-compatible endpoints in the renderer settings.
 - `apiKeyFiles.<provider>`: absolute path to a key file for `openai`,

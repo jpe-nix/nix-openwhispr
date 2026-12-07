@@ -118,7 +118,7 @@ in
 
                 bootstrap = mkOption {
                   type = types.bool;
-                  default = true;
+                  default = false;
                   example = false;
                   description = "Link the pinned Whisper, diarization, and semantic-search models into ~/.cache/openwhispr.";
                 };
@@ -134,7 +134,7 @@ in
 
     autostart.enable = mkOption {
       type = types.bool;
-      default = true;
+      default = false;
       example = false;
       description = "Start OpenWhispr at login: a launchd agent on Darwin, a systemd user service on Linux.";
     };

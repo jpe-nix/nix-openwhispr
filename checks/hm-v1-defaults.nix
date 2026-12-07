@@ -4,7 +4,6 @@
   self,
 }:
 let
-  inherit (pkgs) lib;
   hm = home-manager.lib.homeManagerConfiguration {
     inherit pkgs;
     modules = [
@@ -17,10 +16,6 @@ let
         };
         programs.openwhispr = {
           enable = true;
-          transcription = {
-            url = "http://127.0.0.1:4100/v1";
-            model = "speech";
-          };
         };
         manual = {
           manpages.enable = false;
@@ -30,18 +25,8 @@ let
     ];
   };
   cfg = hm.config.programs.openwhispr;
-  defaultWarning =
-    path:
-    lib.any (
-      warning:
-      lib.hasInfix "v1" warning
-      && lib.hasInfix path warning
-      && lib.hasInfix "defaults to true" warning
-      && lib.hasInfix "= false" warning
-    ) hm.config.warnings;
 in
-assert cfg.models.bootstrap;
-assert cfg.autostart.enable;
-assert defaultWarning "models.bootstrap";
-assert defaultWarning "autostart.enable";
+assert !cfg.models.bootstrap;
+assert !cfg.autostart.enable;
+assert hm.config.warnings == [ ];
 hm.config.home.activationPackage
