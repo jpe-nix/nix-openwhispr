@@ -45,5 +45,6 @@ assert
     rendererOnlyKey = "kept";
   };
 assert cfg.resolvedEnvironment.OPENWHISPR_CHANNEL == "production";
+assert !(cfg.resolvedEnvironment ? cleanupReasoningEffort);
 assert settingsWarning;
 hm.config.home.activationPackage

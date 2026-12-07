@@ -62,10 +62,12 @@ Status values:
   during activation on macOS.
 - `rendererSettings`: additional renderer localStorage keys. See
   [runtime settings](runtime-settings.md#declarative-settings).
-- `settings`: freeform, non-secret environment variables. Non-uppercase keys
-  also retain the v1 renderer-setting behavior and emit a warning; move those
-  keys to `rendererSettings`. Typed options win when both set the same name.
-  Values are stored in the Nix store, so never put a secret here.
+- `settings`: non-secret environment variables for settings without a typed
+  option. Only uppercase environment-variable names are exported. Non-uppercase
+  keys retain the v1 renderer-setting behavior, emit a warning, and are not
+  exported; move those keys to `rendererSettings`. Typed options win when both
+  set the same name. Values are stored in the Nix store, so never put a secret
+  here.
 - `environment`: compatibility option for additional environment variables;
   prefer `settings`.
 

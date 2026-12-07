@@ -26,10 +26,10 @@ let
       LOCAL_WHISPER_MODEL = cfg.transcription.whisperModel;
       PARAKEET_MODEL = cfg.transcription.parakeetModel;
     };
-  environment =
-    cfg.environment
-    // (lib.mapAttrs (_: toEnvString) (lib.filterAttrs (_: value: value != null) cfg.settings))
-    // typed;
+  settingsEnvironment = lib.filterAttrs (
+    name: value: value != null && builtins.match "[A-Z_][A-Z0-9_]*" name != null
+  ) cfg.settings;
+  environment = cfg.environment // (lib.mapAttrs (_: toEnvString) settingsEnvironment) // typed;
 in
 {
   options.programs.openwhispr.resolvedEnvironment = lib.mkOption {

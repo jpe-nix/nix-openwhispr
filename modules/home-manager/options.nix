@@ -276,7 +276,7 @@ in
       example = {
         WHISPER_MODEL = "whisper-1";
       };
-      description = "Freeform non-secret environment variables for settings without a typed option. Typed options win when both set the same name. Values are stored in the Nix store; never put secrets here.";
+      description = "Non-secret environment variables for settings without a typed option. Only uppercase environment-variable names are exported; other names retain the v1 renderer-setting behavior and are not exported. Typed options win when both set the same name. Values are stored in the Nix store; never put secrets here.";
     };
 
     environment = mkOption {

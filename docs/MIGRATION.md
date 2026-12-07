@@ -20,10 +20,11 @@ replacement. Review these behavior changes when migrating:
   `models.bootstrap = false`, and `autoStart = false` maps to
   `autostart.enable = false`. No setting is needed to preserve these defaults.
 - In v1, `settings` wrote renderer localStorage values. The canonical
-  `settings` option also supplies environment variables. For compatibility,
-  keys that are not uppercase environment variable names are still written to
-  localStorage and produce a deprecation warning. Move those keys to
-  `rendererSettings`; keep environment variable names uppercase.
+  `settings` option supplies environment variables for uppercase environment
+  variable names. For compatibility, keys that are not uppercase environment
+  variable names are still written to localStorage and produce a deprecation
+  warning, but are not exported as environment variables. Move those keys to
+  `rendererSettings`.
 - The earlier `transcription.url` and `transcription.model` paths now map to
   `transcription.endpoint.url` and `transcription.endpoint.model`. Both old
   paths evaluate with rename warnings.
@@ -58,7 +59,8 @@ replacement. Review these behavior changes when migrating:
 - `modelBootstrap`: now `models.bootstrap`. Renamed; warns.
 - `autoStart`: now `autostart.enable`. Renamed; warns.
 - `settings.<non-uppercase-key>`: still writes that value to renderer
-  localStorage for compatibility; warns. Move it to
+  localStorage for compatibility; warns and is not exported as an environment
+  variable. Move it to
   `rendererSettings.<key>`.
 - `localTranscriptionProvider`: now `transcription.provider`. Renamed; warns.
 - `whisperModel`: now `transcription.whisperModel`. Renamed; warns.
