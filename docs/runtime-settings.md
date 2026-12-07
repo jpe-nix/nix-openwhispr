@@ -7,7 +7,7 @@ OpenWhispr combines declarative Nix packaging with macOS-managed state:
   - Hash-pinned baseline model cache layout in `~/.cache/openwhispr/`, with
     `models.bootstrap`.
   - User launch agent lifecycle
-    (`~/Library/LaunchAgents/com.jpe-nix.nix-openwhispr.plist`), with
+    (`~/Library/LaunchAgents/com.dryvist.nix-openwhispr.plist` by default), with
     `autostart.enable`.
   - Session and launch agent environment variables
     (`LOCAL_TRANSCRIPTION_PROVIDER`, `LOCAL_WHISPER_MODEL`, `PARAKEET_MODEL`,

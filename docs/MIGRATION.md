@@ -27,16 +27,15 @@ replacement. Review these behavior changes when migrating:
 - The earlier `transcription.url` and `transcription.model` paths now map to
   `transcription.endpoint.url` and `transcription.endpoint.model`. Both old
   paths evaluate with rename warnings.
-- A configured `launchdLabel` is honored. Its default is now
-  `com.jpe-nix.nix-openwhispr`.
+- A configured `launchdLabel` is honored. Its default remains
+  `com.dryvist.nix-openwhispr`, unchanged from v1.
 
 - Use the canonical input URL `github:jpe-nix/nix-openwhispr?ref=v1`.
 - `programs.openwhispr.models` is a submodule. A package assigned to `models`
   still works: it becomes `models.package`, with a warning.
-- The launch agent label changed from `com.dryvist.nix-openwhispr` to
-  `com.jpe-nix.nix-openwhispr`. Activation runs `launchctl bootout` on the
-  earlier agent's plist when that file exists, so the two agents do not run
-  together. The module does not delete the old plist file.
+- The launch agent label default remains `com.dryvist.nix-openwhispr`, as in
+  v1. When a different custom label is configured, activation unloads the
+  earlier v1 agent plist if present; it does not delete the old plist.
 - When `apiKeyFiles` names a key file, the launch agent starts the
   `openwhispr-start` wrapper, which execs the application binary. Without key
   files it starts the binary directly, as before.
@@ -68,7 +67,7 @@ replacement. Review these behavior changes when migrating:
   `transcription.endpoint.url` and `transcription.endpoint.model`. Renamed;
   warn.
 - `launchdLabel`: still accepts a custom label. Its default is
-  `com.jpe-nix.nix-openwhispr`.
+  `com.dryvist.nix-openwhispr`, unchanged from v1.
 
 ## Before and after
 

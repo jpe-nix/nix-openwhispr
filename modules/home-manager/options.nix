@@ -247,7 +247,7 @@ in
 
     launchdLabel = mkOption {
       type = types.str;
-      default = "com.jpe-nix.nix-openwhispr";
+      default = "com.dryvist.nix-openwhispr";
       description = "Label for the macOS login agent.";
     };
 

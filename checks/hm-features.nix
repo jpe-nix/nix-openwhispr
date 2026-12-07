@@ -16,6 +16,7 @@ let
         };
         programs.openwhispr = {
           enable = true;
+          autostart.enable = true;
           version = "1.11.0";
           notesDirectory = "/Users/ci/notes";
           inference.dictationCleanup = {
@@ -48,5 +49,5 @@ assert cfg.package.version == "1.11.0";
 assert hm.config.home.activation ? openwhisprAppData;
 assert hm.config.home.activation ? openwhisprSettings;
 assert !(hm.config.home.sessionVariables ? LOCAL_WHISPER_MODEL);
-assert hm.config.launchd.agents.openwhispr.config.Label == "com.jpe-nix.nix-openwhispr";
+assert hm.config.launchd.agents.openwhispr.config.Label == "com.dryvist.nix-openwhispr";
 hm.config.home.activationPackage
