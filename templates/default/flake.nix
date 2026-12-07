@@ -8,7 +8,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-openwhispr = {
-      url = "github:jpe-nix/nix-openwhispr";
+      url = "github:jpe-nix/nix-openwhispr?ref=v1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };

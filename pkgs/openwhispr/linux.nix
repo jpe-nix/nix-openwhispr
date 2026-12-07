@@ -3,21 +3,35 @@
   stdenv,
   appimageTools,
   fetchurl,
+  version ? "latest",
 }:
 let
   inherit (stdenv.hostPlatform) system;
   pname = "openwhispr";
-  release = builtins.fromJSON (builtins.readFile ../../release.json);
-  asset = release.releaseAssets.${system};
-  version = release.upstreamVersion;
+  manifest = builtins.fromJSON (builtins.readFile ../../release.json);
+  selectedVersion =
+    if version == null || version == "latest" then manifest.upstreamVersion else version;
+  asset =
+    manifest.releases.${selectedVersion}.${system}
+      or (if selectedVersion == manifest.upstreamVersion then manifest.releaseAssets.${system} else null);
+  tag =
+    if selectedVersion == manifest.upstreamVersion then manifest.upstreamTag else "v${selectedVersion}";
   src = fetchurl {
     inherit (asset) url hash;
   };
-  appimageContents = appimageTools.extractType2 { inherit pname version src; };
+  appimageContents = appimageTools.extractType2 {
+    inherit pname;
+    version = selectedVersion;
+    inherit src;
+  };
 in
-assert lib.assertMsg (asset != null) "Unsupported system: ${system}";
+assert lib.assertMsg (
+  asset != null
+) "Unsupported OpenWhispr version: ${selectedVersion} for system: ${system}";
 appimageTools.wrapType2 {
-  inherit pname version src;
+  inherit pname;
+  version = selectedVersion;
+  inherit src;
 
   # Runtime tools and libraries the AppImage needs but does not bundle.
   # The wrapType2 FHS env already provides the base Chromium/GTK/X11/nss stack;
@@ -54,7 +68,7 @@ appimageTools.wrapType2 {
   meta = {
     description = "Privacy-first local voice dictation, meeting transcription, and notes";
     homepage = "https://openwhispr.com/";
-    changelog = "https://github.com/OpenWhispr/openwhispr/releases/tag/${release.upstreamTag}";
+    changelog = "https://github.com/OpenWhispr/openwhispr/releases/tag/${tag}";
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     platforms = [ "x86_64-linux" ];

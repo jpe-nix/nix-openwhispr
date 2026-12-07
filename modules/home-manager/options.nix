@@ -2,6 +2,7 @@
 # variable or launchd/systemd effect in its description.
 { self }:
 {
+  config,
   lib,
   pkgs,
   ...
@@ -18,6 +19,53 @@ let
   flakePackages = self.packages.${pkgs.stdenv.hostPlatform.system};
   pkgsText = "nix-openwhispr.packages.\${system}";
   keyValue = pkgs.formats.keyValue { };
+  rendererSettings = import ../settings.nix { inherit lib pkgs; };
+  endpointType = types.submodule {
+    options = {
+      url = mkOption {
+        type = types.str;
+        example = "http://127.0.0.1:4100/v1";
+        description = "Base URL of an OpenAI-compatible server.";
+      };
+      model = mkOption {
+        type = types.str;
+        description = "Model name served by the endpoint.";
+      };
+    };
+  };
+  actionType = types.submodule {
+    options = {
+      kind = mkOption {
+        type = types.enum [
+          "action"
+          "template"
+        ];
+        default = "action";
+        description = "Kind of the action row in the application database.";
+      };
+      description = mkOption {
+        type = types.str;
+        default = "";
+        description = "Short description shown with the action.";
+      };
+      icon = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "notes";
+        description = "Icon name. Null uses the application default.";
+      };
+      prompt = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Prompt text. Set exactly one of prompt or promptFile.";
+      };
+      promptFile = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Absolute runtime path to a prompt file, read during activation.";
+      };
+    };
+  };
   # Each apiKeyFiles field maps to <NAME>_API_KEY, e.g. openai -> OPENAI_API_KEY.
   apiKeyNames = [
     "openai"
@@ -32,9 +80,20 @@ in
   options.programs.openwhispr = {
     enable = mkEnableOption "OpenWhispr";
 
-    package = lib.mkPackageOption flakePackages "openwhispr" {
-      inherit pkgsText;
+    version = mkOption {
+      type = types.str;
+      default = "latest";
+      description = "Upstream OpenWhispr version, or latest for the release in release.json.";
+    };
+
+    package = mkOption {
+      type = types.package;
+      default = flakePackages.openwhispr.override {
+        inherit (config.programs.openwhispr) version;
+      };
+      defaultText = literalExpression "nix-openwhispr.packages.\${system}.default";
       example = literalExpression "pkgs.openwhispr";
+      description = "OpenWhispr application package.";
     };
 
     # The previous module took a package here. A package is still accepted: it
@@ -59,7 +118,7 @@ in
 
                 bootstrap = mkOption {
                   type = types.bool;
-                  default = true;
+                  default = false;
                   example = false;
                   description = "Link the pinned Whisper, diarization, and semantic-search models into ~/.cache/openwhispr.";
                 };
@@ -75,12 +134,18 @@ in
 
     autostart.enable = mkOption {
       type = types.bool;
-      default = true;
+      default = false;
       example = false;
       description = "Start OpenWhispr at login: a launchd agent on Darwin, a systemd user service on Linux.";
     };
 
     transcription = {
+      endpoint = mkOption {
+        type = types.nullOr endpointType;
+        default = null;
+        description = "Self-hosted OpenAI-compatible speech-to-text endpoint; selects it in the app when set.";
+      };
+
       provider = mkOption {
         type = types.enum [
           "whisper"
@@ -157,6 +222,35 @@ in
       };
     };
 
+    inference = lib.genAttrs (builtins.attrNames rendererSettings.scopePrefixes) (
+      scope:
+      mkOption {
+        type = types.nullOr endpointType;
+        default = null;
+        description = "Self-hosted OpenAI-compatible endpoint for the ${scope} scope.";
+      }
+    );
+
+    notesDirectory = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "/Users/alice/notes/openwhispr";
+      description = "Absolute directory for notes when Save notes as files is enabled.";
+    };
+
+    openaiBaseUrl = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "http://localhost:4000/v1";
+      description = "Base URL for an OpenAI-compatible endpoint. Sets OPENAI_BASE_URL.";
+    };
+
+    launchdLabel = mkOption {
+      type = types.str;
+      default = "com.dryvist.nix-openwhispr";
+      description = "Label for the macOS login agent.";
+    };
+
     apiKeyFiles = mkOption {
       type = types.submodule {
         options = lib.genAttrs apiKeyNames (
@@ -182,7 +276,61 @@ in
       example = {
         WHISPER_MODEL = "whisper-1";
       };
-      description = "Freeform non-secret environment variables for settings without a typed option. Typed options win when both set the same name. Values are stored in the Nix store; never put secrets here.";
+      description = "Non-secret environment variables for settings without a typed option. Only uppercase environment-variable names are exported; other names retain the v1 renderer-setting behavior and are not exported. Typed options win when both set the same name. Values are stored in the Nix store; never put secrets here.";
+    };
+
+    environment = mkOption {
+      type = types.attrsOf types.str;
+      default = { };
+      example = {
+        DEBUG = "true";
+      };
+      description = "Additional non-secret environment values retained for compatibility; settings is the preferred option.";
+    };
+
+    rendererSettings = mkOption {
+      type = types.attrsOf types.str;
+      default = { };
+      example = {
+        cleanupReasoningEffort = "low";
+      };
+      description = "OpenWhispr renderer localStorage keys and string values written during activation. Values are stored in the Nix store; never put secrets here.";
+    };
+
+    folders = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [
+        "Meetings"
+        "Clients"
+      ];
+      description = "Folder names to ensure in the application's private space.";
+    };
+
+    dictionary = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "Acme Corp" ];
+      description = "Words to ensure in the custom dictionary.";
+    };
+
+    dictionaryFile = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "/Users/alice/.config/openwhispr/dictionary.txt";
+      description = "Absolute runtime path to a dictionary file read during activation.";
+    };
+
+    actions = mkOption {
+      type = types.attrsOf actionType;
+      default = { };
+      example = {
+        "Summarize meeting" = {
+          icon = "notes";
+          prompt = "Summarize the meeting in three bullets.";
+        };
+      };
+      description = "Actions and templates to ensure in the application database, keyed by name.";
     };
   };
 }

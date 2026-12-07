@@ -70,11 +70,12 @@ in
       }
 
       (lib.mkIf isDarwin {
-        # A v1 agent used the com.dryvist label. Unload it so the renamed agent
-        # does not run alongside it; a missing or unloaded agent is not an error.
+        # When a custom label replaces the v1 default, unload the old plist so
+        # it does not run alongside the current agent. Home Manager reloads the
+        # default label from the same plist itself.
         home.activation.bootoutLegacyOpenWhispr = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           legacyPlist="$HOME/Library/LaunchAgents/com.dryvist.nix-openwhispr.plist"
-          if [ -e "$legacyPlist" ]; then
+          if [ ${lib.escapeShellArg cfg.launchdLabel} != "com.dryvist.nix-openwhispr" ] && [ -e "$legacyPlist" ]; then
             run /bin/launchctl bootout "gui/$(/usr/bin/id -u)" "$legacyPlist" || true
           fi
         '';
@@ -84,11 +85,11 @@ in
         launchd.agents.openwhispr = {
           enable = true;
           config = {
-            Label = "com.jpe-nix.nix-openwhispr";
+            Label = cfg.launchdLabel;
             ProgramArguments = [
               (if configuredKeys == { } then appExecutable else lib.getExe startScript)
             ];
-            EnvironmentVariables = cfg.environment;
+            EnvironmentVariables = cfg.resolvedEnvironment;
             RunAtLoad = true;
             KeepAlive = {
               SuccessfulExit = false;

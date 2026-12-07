@@ -26,6 +26,7 @@ let
         };
         programs.openwhispr = {
           enable = true;
+          autostart.enable = true;
           apiKeyFiles.openai = "/run/secrets/openai";
         };
       }
@@ -38,7 +39,7 @@ let
   envFile = cfg.xdg.configFile."openwhispr/openwhispr.env".source;
   serviceFile =
     if isDarwin then
-      pkgs.writeText "com.jpe-nix.nix-openwhispr.plist" (
+      pkgs.writeText "${cfg.programs.openwhispr.launchdLabel}.plist" (
         lib.generators.toPlist { escape = true; } cfg.launchd.agents.openwhispr.config
       )
     else

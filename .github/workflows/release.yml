@@ -11,9 +11,7 @@ on:
         type: string
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   source:
@@ -24,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - id: version
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -41,8 +40,16 @@ jobs:
           else
             version="${REF_NAME#v}"
           fi
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          test "$(jq -r .upstreamVersion release.json)" = "$version"
+          [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || exit 1
+          release_minor="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          release_patch="${BASH_REMATCH[3]}"
+          upstream="$(jq -r .upstreamVersion release.json)"
+          [[ "$upstream" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || exit 1
+          upstream_minor="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          upstream_patch="${BASH_REMATCH[3]}"
+          # shortcut: a packaging patch can collide with a later upstream patch of the same number, renumber when upstream ships one
+          test "$release_minor" = "$upstream_minor"
+          (( 10#$release_patch >= 10#$upstream_patch ))
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   build:
@@ -51,16 +58,23 @@ jobs:
       matrix:
         include:
           - system: aarch64-darwin
-            runner: [self-hosted, openwhispr-macos, arm64]
+            runner: macos-26
             artifact: openwhispr-aarch64-darwin
           - system: x86_64-darwin
             runner: macos-15-intel
             artifact: openwhispr-x86_64-darwin
+            # Nix 2.36 and later ship no Intel macOS binary.
+            nix-url: https://releases.nixos.org/nix/nix-2.35.6/install
+            nix-sha256: 6f7bf206efb54cd4941fb274930dbc74fdfc16fcb06757ef261c8d7d69cfd60e
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31
         with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
+        with:
+          install_url: ${{ matrix.nix-url }}
+          install_sha256: ${{ matrix.nix-sha256 }}
           extra_nix_config: |
             extra-experimental-features = nix-command flakes
       - name: Build package
@@ -89,7 +103,14 @@ jobs:
   publish:
     needs: [source, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: dist
@@ -99,9 +120,18 @@ jobs:
           subject-path: dist/*.zip
       - name: Publish release
         env:
+          EVENT_NAME: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.sha }}
           VERSION: ${{ needs.source.outputs.version }}
-        run: gh release create "v$VERSION" dist/* --generate-notes --verify-tag
+        run: |
+          args=(--generate-notes)
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            args+=(--target "$TARGET_SHA")
+          else
+            args+=(--verify-tag)
+          fi
+          gh release create "v$VERSION" dist/* "${args[@]}"
 
   promote-major-tag:
     needs: [source, publish]

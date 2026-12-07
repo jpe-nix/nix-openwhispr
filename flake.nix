@@ -64,6 +64,14 @@
         }:
         let
           inherit (pkgs.stdenv.hostPlatform) isDarwin;
+          appData = import ./modules/app-data.nix {
+            inherit (pkgs) lib;
+            inherit pkgs;
+          };
+          rendererSettings = import ./modules/settings.nix {
+            inherit (pkgs) lib;
+            inherit pkgs;
+          };
           launcher = pkgs.writeShellApplication {
             name = "openwhispr-launch";
             text = ''
@@ -111,6 +119,9 @@
               };
 
           checks = {
+            app-data-seed = import ./tests/app-data-seed.nix {
+              inherit pkgs appData;
+            };
             publication =
               pkgs.runCommand "openwhispr-publication-check"
                 {
@@ -123,9 +134,19 @@
             hm-defaults = import ./checks/hm-defaults.nix { inherit pkgs home-manager self; };
             hm-v1-compat = import ./checks/hm-v1-compat.nix { inherit pkgs home-manager self; };
             secrets = import ./checks/secrets.nix { inherit pkgs home-manager self; };
+            settings-seed = import ./tests/settings-seed.nix {
+              inherit pkgs rendererSettings;
+            };
           }
           // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
             nixos-vm = import ./checks/nixos-vm.nix { inherit pkgs home-manager self; };
+          }
+          // pkgs.lib.optionalAttrs isDarwin {
+            hm-features = import ./checks/hm-features.nix { inherit pkgs home-manager self; };
+            hm-v1-settings = import ./checks/hm-v1-settings.nix { inherit pkgs home-manager self; };
+            hm-v1-transcription = import ./checks/hm-v1-transcription.nix { inherit pkgs home-manager self; };
+            hm-v1-defaults = import ./checks/hm-v1-defaults.nix { inherit pkgs home-manager self; };
+            hm-launchd-label = import ./checks/hm-launchd-label.nix { inherit pkgs home-manager self; };
           };
 
           devShells.default = pkgs.mkShell {

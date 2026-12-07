@@ -44,23 +44,37 @@ Status values:
 ## Module-only options
 
 - `enable`: install the application and its start wrapper.
+- `version`: select the current upstream release or a version in `release.json`.
 - `package`: the application package. Defaults to this flake's package for the
   host system.
 - `models.package`: the pinned local models package. Defaults to this flake's
   package.
 - `models.bootstrap`: link the pinned Whisper, diarization, and semantic-search
-  models into `~/.cache/openwhispr`. Default `true`.
+  models into `~/.cache/openwhispr`. Default `false`, unchanged from v1.
 - `autostart.enable`: start at login, with a launch agent on macOS or a systemd
-  user service on Linux. Default `true`.
+  user service on Linux. Default `false`, unchanged from v1.
+- `inference.<scope>` and `transcription.endpoint`: select self-hosted
+  OpenAI-compatible endpoints in the renderer settings.
 - `apiKeyFiles.<provider>`: absolute path to a key file for `openai`,
   `anthropic`, `gemini`, `groq`, `mistral`, or `tinfoil`. Default `null`.
-- `settings`: freeform, non-secret environment variables. Typed options win when
-  both set the same name. Values are stored in the Nix store, so never put a
-  secret here.
+- `notesDirectory`: absolute path for notes saved as files.
+- `folders`, `dictionary`, `dictionaryFile`, and `actions`: app data ensured
+  during activation on macOS.
+- `rendererSettings`: additional renderer localStorage keys. See
+  [runtime settings](runtime-settings.md#declarative-settings).
+- `settings`: non-secret environment variables for settings without a typed
+  option. Only uppercase environment-variable names are exported. Non-uppercase
+  keys retain the v1 renderer-setting behavior, emit a warning, and are not
+  exported; move those keys to `rendererSettings`. Typed options win when both
+  set the same name. Values are stored in the Nix store, so never put a secret
+  here.
+- `environment`: compatibility option for additional environment variables;
+  prefer `settings`.
 
 ## Environment and precedence
 
-The module resolves the non-secret values from the typed options and `settings`.
+The module resolves the non-secret values from the typed options, `settings`, and
+the compatibility `environment` option. Typed options win over both maps.
 It renders them to `openwhispr.env` under the XDG config directory, exports them
 in the session, and passes them to the launch agent on macOS. The start wrapper
 reads that file, exports each key file's contents as `<PROVIDER>_API_KEY`, and
