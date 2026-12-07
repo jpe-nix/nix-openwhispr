@@ -21,6 +21,7 @@ let
             cleanupReasoningEffort = "low";
             OPENWHISPR_CHANNEL = "production";
           };
+          rendererSettings.rendererOnlyKey = "kept";
         };
         manual = {
           manpages.enable = false;
@@ -38,7 +39,11 @@ let
   ) hm.config.warnings;
 in
 assert hm.config.home.activation ? openwhisprSettings;
-assert cfg.resolvedRendererSettings == { cleanupReasoningEffort = "low"; };
+assert
+  cfg.resolvedRendererSettings == {
+    cleanupReasoningEffort = "low";
+    rendererOnlyKey = "kept";
+  };
 assert cfg.resolvedEnvironment.OPENWHISPR_CHANNEL == "production";
 assert settingsWarning;
 hm.config.home.activationPackage

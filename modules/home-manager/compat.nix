@@ -49,6 +49,6 @@ in
       "Renderer keys in programs.openwhispr.settings are deprecated; move them to "
       + "programs.openwhispr.rendererSettings. They remain active for compatibility."
     );
-    programs.openwhispr.rendererSettings = lib.mkDefault legacyRendererSettings;
+    programs.openwhispr.rendererSettings = lib.mapAttrs (_: lib.mkDefault) legacyRendererSettings;
   };
 }
