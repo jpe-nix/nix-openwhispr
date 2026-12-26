@@ -23,15 +23,9 @@ Home Manager, minimal configuration:
 ```nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
-    home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-openwhispr = {
-      url = "github:jpe-nix/nix-openwhispr?ref=v1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nix-openwhispr.url = "github:jpe-nix/nix-openwhispr?ref=v1";
+    nixpkgs.follows = "nix-openwhispr/nixpkgs";
+    home-manager.follows = "nix-openwhispr/home-manager";
   };
 
   outputs = { nixpkgs, home-manager, nix-openwhispr, ... }: {
@@ -113,15 +107,12 @@ not subject to the hosted service's word quota.
   authenticated separately.
 
 No local word, duration, speaker-count, retention, or subscription limit is
-introduced by this package. Intel Macs are supported for the application where
-upstream dependencies permit; upstream currently documents that local speaker
-identification and voice fingerprints are unavailable on Intel because of its
-ONNX Runtime dependency.
+introduced by this package. Intel Macs are not supported, because nixpkgs 26.11
+no longer builds for them.
 
 ## Platforms
 
 - `aarch64-darwin`: DMG; Home Manager and nix-darwin modules.
-- `x86_64-darwin`: DMG; Home Manager and nix-darwin modules.
 - `x86_64-linux`: AppImage; Home Manager (systemd user service) and NixOS
   modules.
 
@@ -217,8 +208,7 @@ Pull requests run on GitHub-hosted Linux runners, including a KVM-enabled Linux
 runner for the NixOS VM check, and on Apple Silicon runners. The release
 workflow reserves the Apple Silicon artifact for a disposable Tart macOS VM on
 the Mac Studio, using one-job JIT runner registration; this isolated runner
-must be provisioned and accepted before a release can use its label. The Intel
-compatibility artifact uses a GitHub-hosted Intel macOS runner. The self-hosted
+must be provisioned and accepted before a release can use its label. The self-hosted
 label is restricted to this repository and trusted release refs. Any private
 signing material is restricted to reviewed release environments. See
 `docs/mac-studio-runner.md` and `docs/acceptance.md`.
@@ -226,8 +216,7 @@ signing material is restricted to reviewed release environments. See
 ## API
 
 The flake exposes `packages.<system>` (`default`, `openwhispr`, `models`),
-`apps.<system>.default`, `apps.aarch64-darwin.verify-local` and
-`apps.x86_64-darwin.verify-local`, `overlays.default`,
+`apps.<system>.default`, `apps.aarch64-darwin.verify-local`, `overlays.default`,
 `homeManagerModules.default` (alias `homeModules.default`),
 `nixosModules.default`, `darwinModules.default`, and `templates.default`.
 

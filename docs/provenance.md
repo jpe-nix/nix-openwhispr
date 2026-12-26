@@ -55,7 +55,7 @@ them.
 3. Confirm the application release contains local transcription, meeting
    capture, diarization, speaker profiles, and semantic search support.
 4. Run `nix flake check --all-systems` and the publication guard.
-5. Build and inspect both Darwin application bundles and evaluate the Linux
+5. Build and inspect the Darwin application bundle and evaluate the Linux
    package before publishing.
 6. Recalculate every `models.json` digest from the exact URL and verify the
    upstream release's model/helper downloader still uses those artifacts.
