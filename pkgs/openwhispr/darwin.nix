@@ -40,10 +40,7 @@ stdenvNoCC.mkDerivation {
     changelog = "https://github.com/OpenWhispr/openwhispr/releases/tag/${tag}";
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
-    platforms = [
-      "aarch64-darwin"
-      "x86_64-darwin"
-    ];
+    platforms = [ "aarch64-darwin" ];
     mainProgram = "OpenWhispr";
   };
 }

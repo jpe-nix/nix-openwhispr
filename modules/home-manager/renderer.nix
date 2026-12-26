@@ -30,7 +30,7 @@ in
     (lib.mkIf (cfg.enable && settings != { }) {
       assertions = [
         {
-          assertion = pkgs.stdenv.isDarwin;
+          assertion = pkgs.stdenv.hostPlatform.isDarwin;
           message = "programs.openwhispr.inference, transcription.endpoint, and rendererSettings are supported on macOS only.";
         }
       ];

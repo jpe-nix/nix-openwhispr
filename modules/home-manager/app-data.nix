@@ -7,7 +7,7 @@
 }:
 let
   cfg = config.programs.openwhispr;
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   appData = import ../app-data.nix { inherit lib pkgs; };
   actionList = lib.mapAttrsToList (name: action: action // { inherit name; }) cfg.actions;
   hasAppData =

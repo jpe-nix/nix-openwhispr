@@ -60,13 +60,8 @@ The upstream release exposes API/MCP through its hosted authenticated service;
 this package does not represent that account-backed endpoint as a local API or
 MCP server.
 
-## Intel and recovery
+## Recovery
 
-- [ ] On an Intel Mac, the application starts and local transcription behavior
-      is recorded.
-- [ ] Intel speaker identification/fingerprinting is reported as unavailable
-      when the upstream ONNX limitation applies; it is never reported as
-      silently working.
 - [ ] An upgrade preserves local notes, fingerprints, and model caches.
 - [ ] Removing the application bundle and reinstalling from the same pinned
       release leaves the user data and recovery path intact.
