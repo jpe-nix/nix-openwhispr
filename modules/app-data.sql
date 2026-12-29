@@ -20,7 +20,7 @@ SELECT id, account_id
 FROM spaces
 WHERE kind = 'private' AND deleted_at IS NULL
   AND CASE (SELECT COUNT(*) FROM device_accounts)
-    WHEN 0 THEN account_id IS NULL
+    WHEN 0 THEN account_id IS NULL AND workspace_id IS NULL
     WHEN 1 THEN is_default_private AND account_id = (SELECT account_id FROM device_accounts)
     ELSE 0
   END

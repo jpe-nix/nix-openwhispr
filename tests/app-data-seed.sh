@@ -82,6 +82,16 @@ sqlite3 "$db" .dump >"$before"
 sqlite3 "$db" .dump >"$after"
 cmp -s "$before" "$after" || fail "second run changed the database"
 
+# Without an account, a workspace's private space is not the target.
+db="$work/workspace.db"
+new_db "$db"
+sqlite3 "$db" "
+  UPDATE spaces SET workspace_id = 'workspace' WHERE id = 1;
+  INSERT INTO spaces (id, kind, name) VALUES (3, 'private', 'Private');
+"
+"$apply" "$db"
+expect 3 "SELECT DISTINCT space_id FROM folders;"
+
 # After a sign-in, folders belong to the account's default private space.
 db="$work/signed-in.db"
 new_db "$db"
