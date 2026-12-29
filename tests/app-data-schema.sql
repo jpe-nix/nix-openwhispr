@@ -1,8 +1,13 @@
 -- Schema-only fixture for the app data check. No rows.
 -- Copied from the .schema output of the OpenWhispr 1.12.7 database. It keeps
 -- the tables the apply script writes (folders, custom_dictionary, actions),
--- the spaces table it reads for the private space, and their indexes and
--- triggers.
+-- the spaces and device_accounts tables it reads for the private space, and
+-- their indexes and triggers.
+
+CREATE TABLE device_accounts (
+        account_id TEXT PRIMARY KEY,
+        first_seen_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
 
 CREATE TABLE spaces (
           id              INTEGER PRIMARY KEY AUTOINCREMENT,

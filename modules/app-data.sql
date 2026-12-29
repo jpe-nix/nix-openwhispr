@@ -11,23 +11,19 @@ BEGIN IMMEDIATE;
 
 -- Folders -----------------------------------------------------------------
 
--- The default private space of the only known account, or the first private
--- space when no account is known. Several accounts, or an account without a
--- default space, leave no clear target: the table is then empty and no folder
--- is written.
+-- The default private space of the only account this device knows, or the
+-- private space without an account when it knows none. Several accounts, or an
+-- account without a default space, leave no clear target: the table is then
+-- empty and no folder is written.
 CREATE TEMP TABLE home_space AS
-WITH private_spaces AS (
-  SELECT id, account_id, is_default_private
-  FROM spaces
-  WHERE kind = 'private' AND deleted_at IS NULL
-)
 SELECT id, account_id
-FROM private_spaces
-WHERE CASE (SELECT COUNT(DISTINCT account_id) FROM private_spaces)
-  WHEN 0 THEN 1
-  WHEN 1 THEN is_default_private
-  ELSE 0
-END
+FROM spaces
+WHERE kind = 'private' AND deleted_at IS NULL
+  AND CASE (SELECT COUNT(*) FROM device_accounts)
+    WHEN 0 THEN account_id IS NULL
+    WHEN 1 THEN is_default_private AND account_id = (SELECT account_id FROM device_accounts)
+    ELSE 0
+  END
 ORDER BY id
 LIMIT 1;
 

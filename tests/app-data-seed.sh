@@ -87,6 +87,7 @@ db="$work/signed-in.db"
 new_db "$db"
 sqlite3 "$db" "
   INSERT INTO spaces (id, kind, name, account_id, is_default_private) VALUES (3, 'private', 'Private', 'account', 1);
+  INSERT INTO device_accounts (account_id) VALUES ('account');
   INSERT INTO folders (name, space_id, account_id) VALUES ('Meetings', 3, 'account');
 "
 "$apply" "$db"
@@ -94,13 +95,17 @@ expect "3|account|Meetings
 3|account|clients/acme" "SELECT space_id, account_id, name FROM folders ORDER BY id;"
 
 # No clear target, so no folder: two accounts, or one account without a default space.
-for spaces in \
-  "(3, 'private', 'Private', 'first', 1), (4, 'private', 'Private', 'second', 0)" \
-  "(3, 'private', 'Private', 'account', 0)"; do
+for state in \
+  "INSERT INTO device_accounts (account_id) VALUES ('second');" \
+  "UPDATE spaces SET is_default_private = 0;"; do
   db="$work/unclear.db"
   rm -f "$db"
   new_db "$db"
-  sqlite3 "$db" "INSERT INTO spaces (id, kind, name, account_id, is_default_private) VALUES $spaces;"
+  sqlite3 "$db" "
+    INSERT INTO device_accounts (account_id) VALUES ('first');
+    INSERT INTO spaces (id, kind, name, account_id, is_default_private) VALUES (3, 'private', 'Private', 'first', 1);
+    $state
+  "
   "$apply" "$db"
   expect 0 "SELECT count(*) FROM folders;"
   expect 1 "SELECT count(*) FROM custom_dictionary WHERE word = 'Acme Corp';"
