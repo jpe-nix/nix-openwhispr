@@ -52,10 +52,11 @@ the application database at
 `~/Library/Application Support/open-whispr/transcriptions.db`. The step runs
 only when one of these options is set.
 
-- Folders go to the account's default private space, or to the private space
-  with no account when nobody has signed in on this Mac. When several accounts
-  have signed in, no folder is written. A missing folder is added. A
-  soft-deleted folder is restored when no active folder has the same name.
+- Folders go to the default private space of the account in the database, or to
+  the private space with no account when the database holds none. With several
+  accounts, or an account without a default private space, no folder is
+  written. A missing folder is added. A soft-deleted folder is restored when no
+  active folder has the same name.
 - Dictionary words go to the custom dictionary. A soft-deleted word is restored
   when no active word matches it, ignoring case.
 - Actions match by name. A user action is updated when a value differs. A

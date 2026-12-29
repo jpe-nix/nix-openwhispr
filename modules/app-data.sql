@@ -11,9 +11,10 @@ BEGIN IMMEDIATE;
 
 -- Folders -----------------------------------------------------------------
 
--- The account's default private space, or the first private space when no
--- account has signed in. Several accounts leave no clear target: the table is
--- then empty and no folder is written.
+-- The default private space of the only known account, or the first private
+-- space when no account is known. Several accounts, or an account without a
+-- default space, leave no clear target: the table is then empty and no folder
+-- is written.
 CREATE TEMP TABLE home_space AS
 WITH private_spaces AS (
   SELECT id, account_id, is_default_private
@@ -22,8 +23,12 @@ WITH private_spaces AS (
 )
 SELECT id, account_id
 FROM private_spaces
-WHERE (SELECT COUNT(*) FROM private_spaces WHERE is_default_private = 1) <= 1
-ORDER BY is_default_private DESC, id
+WHERE CASE (SELECT COUNT(DISTINCT account_id) FROM private_spaces)
+  WHEN 0 THEN 1
+  WHEN 1 THEN is_default_private
+  ELSE 0
+END
+ORDER BY id
 LIMIT 1;
 
 -- Restore a soft-deleted folder only when no active folder has the name.

@@ -93,16 +93,18 @@ sqlite3 "$db" "
 expect "3|account|Meetings
 3|account|clients/acme" "SELECT space_id, account_id, name FROM folders ORDER BY id;"
 
-# Two accounts: no folder is written.
-db="$work/two-accounts.db"
-new_db "$db"
-sqlite3 "$db" "
-  INSERT INTO spaces (id, kind, name, account_id, is_default_private)
-  VALUES (3, 'private', 'Private', 'first', 1), (4, 'private', 'Private', 'second', 1);
-"
-"$apply" "$db"
-expect 0 "SELECT count(*) FROM folders;"
-expect 1 "SELECT count(*) FROM custom_dictionary WHERE word = 'Acme Corp';"
+# No clear target, so no folder: two accounts, or one account without a default space.
+for spaces in \
+  "(3, 'private', 'Private', 'first', 1), (4, 'private', 'Private', 'second', 0)" \
+  "(3, 'private', 'Private', 'account', 0)"; do
+  db="$work/unclear.db"
+  rm -f "$db"
+  new_db "$db"
+  sqlite3 "$db" "INSERT INTO spaces (id, kind, name, account_id, is_default_private) VALUES $spaces;"
+  "$apply" "$db"
+  expect 0 "SELECT count(*) FROM folders;"
+  expect 1 "SELECT count(*) FROM custom_dictionary WHERE word = 'Acme Corp';"
+done
 
 guard_db="$work/running.db"
 new_db "$guard_db"
