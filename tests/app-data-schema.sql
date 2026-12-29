@@ -1,8 +1,11 @@
 -- Schema-only fixture for the app data check. No rows.
--- Copied from the .schema output of the OpenWhispr 1.11.0 database. It keeps
+-- Copied from the .schema output of the OpenWhispr 1.12.7 database. It keeps
 -- the tables the apply script writes (folders, custom_dictionary, actions),
 -- the spaces table it reads for the private space, and their indexes and
--- triggers.
+-- triggers. Notes and chats hold only the columns the script uses.
+
+CREATE TABLE notes (id INTEGER PRIMARY KEY, folder_id INTEGER);
+CREATE TABLE agent_conversations (id INTEGER PRIMARY KEY, folder_id INTEGER);
 
 CREATE TABLE spaces (
           id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -19,7 +22,7 @@ CREATE TABLE spaces (
           deleted_at      TEXT,
           created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
-        , cloud_space_id TEXT, teams TEXT, my_direct_role TEXT, capabilities TEXT);
+        , cloud_space_id TEXT, teams TEXT, my_direct_role TEXT, capabilities TEXT, account_id TEXT, is_default_private INTEGER NOT NULL DEFAULT 0);
 CREATE UNIQUE INDEX idx_spaces_client_space_id ON spaces(client_space_id);
 CREATE UNIQUE INDEX idx_spaces_cloud_team_id ON spaces(cloud_team_id) WHERE cloud_team_id IS NOT NULL;
 CREATE UNIQUE INDEX idx_spaces_cloud_space_id ON spaces(cloud_space_id) WHERE cloud_space_id IS NOT NULL;
@@ -36,7 +39,7 @@ CREATE TABLE "folders" (
               sync_status TEXT DEFAULT 'pending',
               deleted_at TEXT,
               space_id INTEGER
-            , left_team INTEGER NOT NULL DEFAULT 0, account_id TEXT);
+            , left_team INTEGER NOT NULL DEFAULT 0, account_id TEXT, parent_folder_id INTEGER REFERENCES folders(id) ON DELETE SET NULL);
 CREATE UNIQUE INDEX idx_folders_client_folder_id ON folders(client_folder_id);
 CREATE INDEX idx_folders_space_sort ON folders(space_id, sort_order);
 CREATE INDEX idx_folders_account_id ON folders(account_id);

@@ -52,15 +52,20 @@ the application database at
 `~/Library/Application Support/open-whispr/transcriptions.db`. The step runs
 only when one of these options is set.
 
-- Folders go to the private space with no account. A missing folder is added.
-  A soft-deleted folder is restored when no active folder has the same name.
+- Folders go to the default private space: the account's when someone is signed
+  in. A missing folder is added. A soft-deleted folder is restored when no
+  active folder has the same name.
+- A copy of a configured folder joins it. The application names a copy
+  `Name (2)` when a sign-in brings two folders of one name together. Its notes
+  and chats move first, then the empty copy is removed. A copy in another
+  private space is removed only when it is empty.
 - Dictionary words go to the custom dictionary. A soft-deleted word is restored
   when no active word matches it, ignoring case.
 - Actions match by name. A user action is updated when a value differs. A
   built-in action is never changed, and a configured name that a built-in
   action uses is skipped.
-- The step never deletes or renames a row. A second run changes nothing when
-  the data already matches.
+- The step deletes nothing else and never renames a row. A second run changes
+  nothing when the data already matches.
 
 The step skips and leaves the database unchanged when the database file is
 missing, when OpenWhispr is running, or when a runtime file cannot be read. When

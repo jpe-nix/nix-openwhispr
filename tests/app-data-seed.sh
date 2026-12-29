@@ -82,6 +82,27 @@ sqlite3 "$db" .dump >"$before"
 sqlite3 "$db" .dump >"$after"
 cmp -s "$before" "$after" || fail "second run changed the database"
 
+# After a sign-in: folders belong to the account's space, and copies of them join the configured one.
+db="$work/signed-in.db"
+new_db "$db"
+sqlite3 "$db" "
+  INSERT INTO spaces (id, kind, name, account_id, is_default_private) VALUES (3, 'private', 'Private', 'account', 1);
+  INSERT INTO folders (id, name, space_id, account_id, cloud_id) VALUES
+    (10, 'clients/acme', 3, 'account', NULL),
+    (11, 'clients/acme (2)', 3, 'account', NULL),
+    (12, 'clients/acme', 1, NULL, NULL),
+    (13, 'Meetings', 1, NULL, NULL),
+    (14, 'Other (2)', 3, 'account', NULL),
+    (15, 'Meetings (2)', 3, 'account', 'known-to-the-server');
+  INSERT INTO notes (id, folder_id) VALUES (1, 10), (2, 11), (3, 13), (4, 14), (5, 15);
+  INSERT INTO agent_conversations (id, folder_id) VALUES (1, 11);
+"
+"$apply" "$db"
+expect 1 "SELECT count(*) FROM folders WHERE name = 'Meetings' AND space_id = 3 AND account_id = 'account';"
+expect "10,13,14,15" "SELECT group_concat(id) FROM (SELECT id FROM folders WHERE id < 16 ORDER BY id);"
+expect "10,10,13,14,15" "SELECT group_concat(folder_id) FROM (SELECT folder_id FROM notes ORDER BY id);"
+expect 10 "SELECT folder_id FROM agent_conversations;"
+
 guard_db="$work/running.db"
 new_db "$guard_db"
 out=$("$running" "$guard_db")
