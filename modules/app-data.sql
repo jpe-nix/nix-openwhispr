@@ -4,12 +4,28 @@
 -- renames a row, and it never changes a built-in action (is_builtin = 1).
 --
 -- Folder and action write values follow the upstream application's own
--- insert paths (version 1.11.0): a random UUID for client_folder_id and
--- client_id, the private space for folders, and a NULL account_id.
+-- insert paths (version 1.12.7): a random UUID for client_folder_id and
+-- client_id, and the default private space and its account for folders.
 
 BEGIN IMMEDIATE;
 
 -- Folders -----------------------------------------------------------------
+
+-- The default private space of the only account this device knows, or the
+-- private space without an account when it knows none. Several accounts, or an
+-- account without a default space, leave no clear target: the table is then
+-- empty and no folder is written.
+CREATE TEMP TABLE home_space AS
+SELECT id, account_id
+FROM spaces
+WHERE kind = 'private' AND deleted_at IS NULL
+  AND CASE (SELECT COUNT(*) FROM device_accounts)
+    WHEN 0 THEN account_id IS NULL AND workspace_id IS NULL
+    WHEN 1 THEN is_default_private AND account_id = (SELECT account_id FROM device_accounts)
+    ELSE 0
+  END
+ORDER BY id
+LIMIT 1;
 
 -- Restore a soft-deleted folder only when no active folder has the name.
 UPDATE folders
@@ -23,7 +39,7 @@ WHERE id IN (
     LIMIT 1
   )
   FROM json_each((SELECT doc FROM temp.manifest), '$.folders') AS j
-  CROSS JOIN (SELECT id FROM spaces WHERE kind = 'private' ORDER BY id LIMIT 1) AS s
+  CROSS JOIN temp.home_space AS s
   WHERE NOT EXISTS (
     SELECT 1
     FROM folders AS a
@@ -32,9 +48,9 @@ WHERE id IN (
 );
 
 CREATE TEMP TABLE wanted_folders AS
-SELECT j.value AS name, s.id AS space_id, MIN(j.key) AS first_key
+SELECT j.value AS name, s.id AS space_id, s.account_id, MIN(j.key) AS first_key
 FROM json_each((SELECT doc FROM temp.manifest), '$.folders') AS j
-CROSS JOIN (SELECT id FROM spaces WHERE kind = 'private' ORDER BY id LIMIT 1) AS s
+CROSS JOIN temp.home_space AS s
 WHERE NOT EXISTS (
   SELECT 1
   FROM folders AS a
@@ -52,7 +68,7 @@ SELECT
     || substr(lower(hex(randomblob(2))), 2) || '-'
     || substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-'
     || lower(hex(randomblob(6))),
-  NULL,
+  w.account_id,
   CURRENT_TIMESTAMP
 FROM temp.wanted_folders AS w
 ORDER BY w.first_key;
