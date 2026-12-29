@@ -1,8 +1,7 @@
 -- Applies the manifest in temp.manifest to the OpenWhispr database.
 -- The manifest is a JSON object with folders, dictionary, dictionaryFile,
--- and actions. The script writes in one transaction. It removes a folder only
--- as a copy of a configured one, after its notes and chats have moved. It never
--- changes a built-in action (is_builtin = 1).
+-- and actions. The script writes in one transaction. It never deletes or
+-- renames a row, and it never changes a built-in action (is_builtin = 1).
 --
 -- Folder and action write values follow the upstream application's own
 -- insert paths (version 1.12.7): a random UUID for client_folder_id and
@@ -12,12 +11,18 @@ BEGIN IMMEDIATE;
 
 -- Folders -----------------------------------------------------------------
 
--- The space the application shows as "Private": the account's default one, or
--- the only one when nobody has signed in.
+-- The account's default private space, or the first private space when no
+-- account has signed in. Several accounts leave no clear target: the table is
+-- then empty and no folder is written.
 CREATE TEMP TABLE home_space AS
+WITH private_spaces AS (
+  SELECT id, account_id, is_default_private
+  FROM spaces
+  WHERE kind = 'private' AND deleted_at IS NULL
+)
 SELECT id, account_id
-FROM spaces
-WHERE kind = 'private' AND deleted_at IS NULL
+FROM private_spaces
+WHERE (SELECT COUNT(*) FROM private_spaces WHERE is_default_private = 1) <= 1
 ORDER BY is_default_private DESC, id
 LIMIT 1;
 
@@ -66,46 +71,6 @@ SELECT
   CURRENT_TIMESTAMP
 FROM temp.wanted_folders AS w
 ORDER BY w.first_key;
-
--- Copies of a configured folder. The application renames a folder to "Name (2)"
--- when a sign-in brings two of one name together: that copy joins the folder it
--- was named after. In another private space only an empty copy counts, so no note
--- changes its account. A folder the server knows, or a default one, stays.
-CREATE TEMP TABLE folder_copies AS
-SELECT c.id AS copy_id, MIN(t.id) AS target_id
-FROM json_each((SELECT doc FROM temp.manifest), '$.folders') AS j
-CROSS JOIN temp.home_space AS s
-JOIN folders AS t
-  ON t.name = j.value AND t.space_id = s.id AND t.account_id IS s.account_id AND t.deleted_at IS NULL
-JOIN folders AS c
-  ON c.id <> t.id AND c.deleted_at IS NULL AND c.cloud_id IS NULL AND c.is_default = 0
-JOIN spaces AS cs ON cs.id = c.space_id AND cs.kind = 'private'
-WHERE (c.space_id = s.id AND c.account_id IS s.account_id AND c.name = j.value || ' (2)')
-  OR (
-    c.space_id <> s.id
-    AND c.name = j.value
-    AND NOT EXISTS (SELECT 1 FROM notes AS n WHERE n.folder_id = c.id)
-    AND NOT EXISTS (SELECT 1 FROM agent_conversations AS a WHERE a.folder_id = c.id)
-    AND NOT EXISTS (SELECT 1 FROM folders AS f WHERE f.parent_folder_id = c.id)
-  )
-GROUP BY c.id;
-
-UPDATE notes
-SET folder_id = m.target_id
-FROM temp.folder_copies AS m
-WHERE notes.folder_id = m.copy_id;
-
-UPDATE agent_conversations
-SET folder_id = m.target_id
-FROM temp.folder_copies AS m
-WHERE agent_conversations.folder_id = m.copy_id;
-
-UPDATE folders
-SET parent_folder_id = m.target_id, sync_status = 'pending', updated_at = CURRENT_TIMESTAMP
-FROM temp.folder_copies AS m
-WHERE folders.parent_folder_id = m.copy_id;
-
-DELETE FROM folders WHERE id IN (SELECT copy_id FROM temp.folder_copies);
 
 -- Dictionary --------------------------------------------------------------
 

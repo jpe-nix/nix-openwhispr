@@ -2,10 +2,7 @@
 -- Copied from the .schema output of the OpenWhispr 1.12.7 database. It keeps
 -- the tables the apply script writes (folders, custom_dictionary, actions),
 -- the spaces table it reads for the private space, and their indexes and
--- triggers. Notes and chats hold only the columns the script uses.
-
-CREATE TABLE notes (id INTEGER PRIMARY KEY, folder_id INTEGER);
-CREATE TABLE agent_conversations (id INTEGER PRIMARY KEY, folder_id INTEGER);
+-- triggers.
 
 CREATE TABLE spaces (
           id              INTEGER PRIMARY KEY AUTOINCREMENT,
