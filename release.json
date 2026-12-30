@@ -1,23 +1,37 @@
 {
-  "upstreamVersion": "1.12.7",
-  "upstreamTag": "v1.12.7",
-  "upstreamRevision": "afa4c34917b64e03b3a7263754f58bd32327394b",
-  "upstreamReleasedAt": "2026-12-14T11:18:38Z",
+  "upstreamVersion": "1.12.8",
+  "upstreamTag": "v1.12.8",
+  "upstreamRevision": "58b4c8a60e56e3e1340295bcd886e287a84ec62c",
+  "upstreamReleasedAt": "2026-12-24T12:35:26Z",
   "releaseAssets": {
     "aarch64-darwin": {
-      "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.7/OpenWhispr-1.12.7-arm64.dmg",
-      "hash": "sha256-a9VUff+cm9rrcZmiASCjiThcihpch370j8bxuu3uKRM="
+      "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.8/OpenWhispr-1.12.8-arm64.dmg",
+      "hash": "sha256-KH1yBdcLFzUD/O3ySphQuw/KI6rr709pN+niv2Z52oc="
     },
     "x86_64-darwin": {
-      "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.7/OpenWhispr-1.12.7.dmg",
-      "hash": "sha256-KaxLGlTHdCPhinPsblfNbB90xJFkhHOs0EaB6PnWzNA="
+      "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.8/OpenWhispr-1.12.8.dmg",
+      "hash": "sha256-BS/BZKMUxZ5lm+QuaT132uBGwuR2kAuPYfKkt4z4y7c="
     },
     "x86_64-linux": {
-      "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.7/OpenWhispr-1.12.7-linux-x86_64.AppImage",
-      "hash": "sha256-aU34qfOM4icLi//dErIR7ymB7NaKl6vNF7XJQEHnoWM="
+      "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.8/OpenWhispr-1.12.8-linux-x86_64.AppImage",
+      "hash": "sha256-zyXWKw1hxDA/aVR6OWc5Mvs0dwKRFQk7au4lNvLHdZg="
     }
   },
   "releases": {
+    "1.12.8": {
+      "aarch64-darwin": {
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.8/OpenWhispr-1.12.8-arm64.dmg",
+        "hash": "sha256-KH1yBdcLFzUD/O3ySphQuw/KI6rr709pN+niv2Z52oc="
+      },
+      "x86_64-darwin": {
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.8/OpenWhispr-1.12.8.dmg",
+        "hash": "sha256-BS/BZKMUxZ5lm+QuaT132uBGwuR2kAuPYfKkt4z4y7c="
+      },
+      "x86_64-linux": {
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.8/OpenWhispr-1.12.8-linux-x86_64.AppImage",
+        "hash": "sha256-zyXWKw1hxDA/aVR6OWc5Mvs0dwKRFQk7au4lNvLHdZg="
+      }
+    },
     "1.12.7": {
       "aarch64-darwin": {
         "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.7/OpenWhispr-1.12.7-arm64.dmg",
